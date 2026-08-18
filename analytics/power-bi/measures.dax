@@ -1,0 +1,28 @@
+-- Core measures for the Monthly Finance semantic model
+Total Budget = SUM(monthly_finance[budget])
+
+Total Actual = SUM(monthly_finance[actual])
+
+Variance Amount = [Total Actual] - [Total Budget]
+
+Variance % = DIVIDE([Variance Amount], [Total Budget])
+
+Unfavourable Variance = MAX(0, [Variance Amount])
+
+Periods Elapsed = MAX(monthly_finance[period])
+
+Annual Run Rate Forecast =
+DIVIDE([Total Actual], [Periods Elapsed]) * 12
+
+Forecast vs Annualized Budget =
+[Annual Run Rate Forecast] - DIVIDE([Total Budget], [Periods Elapsed]) * 12
+
+Material Variance Flag =
+IF([Variance Amount] >= 25000 && [Variance %] >= 0.05, "Review", "Within threshold")
+
+Labour Mix % =
+DIVIDE(
+    CALCULATE([Total Actual], monthly_finance[account_category] = "Labour"),
+    [Total Actual]
+)
+

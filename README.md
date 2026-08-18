@@ -1,100 +1,185 @@
-# vinext-starter
+# HealthFinance Command Centre
 
-A clean full-stack starter running on
-[vinext](https://github.com/cloudflare/vinext), with optional Cloudflare D1 and
-Drizzle support.
+An interactive healthcare finance automation portfolio project that turns synthetic monthly ledger data into decision-ready variance analysis, year-end forecasts, control evidence, and an analyst action workflow.
 
-## Prerequisites
+**[Open the live dashboard](https://healthfinance-command-centre.aleena467.chatgpt.site)**
 
-- Node.js `>=22.13.0`
+> All organizations, cost centres, people, and financial amounts are fictional. This project contains no patient information and does not connect to Alberta production systems.
 
-## Quick Start
+![HealthFinance executive overview](public/screenshots/executive-overview.png)
+
+## Why I built it
+
+Finance teams need more than attractive charts. They need to identify cost pressures early, understand what is driving a variance, forecast the year-end position, assign exceptions to accountable owners, and preserve evidence that controls and reviews were completed.
+
+HealthFinance models that end-to-end workflow:
+
+```text
+Synthetic monthly ledger
+        |
+        v
+Python validation and reconciliation
+        |
+        v
+SQLite finance mart + SQL variance view
+        |
+        +--> DAX measure library for Power BI / Fabric
+        |
+        +--> Material-exception queue
+        |
+        v
+Executive command centre + controlled analyst workflow
+```
+
+## Live demo walkthrough
+
+### 1. Find the financial pressure
+
+The opening view provides four decision signals:
+
+- YTD actual expenditure against budget
+- Net dollar and percentage variance
+- Annual run-rate forecast against plan
+- Automated control-health status
+
+Use the **Organization** selector to isolate North, Central, or Edmonton results. Every KPI recalculates for the selected organization.
+
+### 2. Test a forecast scenario
+
+Open the **Forecast Lab** and switch between:
+
+- **Base:** current run-rate assumptions
+- **Pressure:** a 3.5% expenditure-pressure scenario
+- **Recovery:** a 1.8% cost-recovery scenario
+
+The projected actual and variance-to-plan update immediately.
+
+![Pressure forecast scenario](public/screenshots/pressure-scenario.png)
+
+### 3. Investigate material exceptions
+
+The action queue ranks cost centres by budget, actual, variance, forecast, accountable owner, and status. Selecting a row opens the corresponding controlled workflow.
+
+The example materiality rule flags a cost centre when both conditions are met:
+
+```text
+Unfavourable variance >= $25,000
+AND
+Unfavourable variance percentage >= 5%
+```
+
+### 4. Record analyst review
+
+The workflow traces four states: detection, assignment, analyst review, and finance approval. Select **Record analyst review** to demonstrate how evidence and commentary could move an exception to the next approval stage.
+
+## Power BI and DAX layer
+
+This repository includes a real [DAX measure library](analytics/power-bi/measures.dax) for:
+
+- Total Budget and Total Actual
+- Variance Amount and Variance Percentage
+- Unfavourable Variance
+- Periods Elapsed
+- Annual Run-Rate Forecast
+- Forecast versus Annualized Budget
+- Material Variance Flag
+- Labour Mix Percentage
+
+The web command centre is a custom interactive application, not an embedded `.pbix` report. The DAX and finance model are intentionally separated so the same business logic can be reproduced in Power BI or Microsoft Fabric without misrepresenting the web interface as Power BI.
+
+## Financial controls
+
+The Python pipeline applies and records four automated controls before loading the finance mart:
+
+| Control | Purpose |
+| --- | --- |
+| Required fields | Reject incomplete finance records |
+| Unique finance key | Prevent duplicate period/cost-centre/account combinations |
+| Valid fiscal period | Restrict periods to 1-12 |
+| Non-negative amounts | Reject invalid budget or actual values |
+
+The pipeline also produces:
+
+- `finance_mart.sqlite` - queryable reporting database
+- `variance_exceptions.csv` - analyst review queue
+- `control_summary.json` - pass/fail evidence for each control
+
+## Data model
+
+The synthetic source uses these reporting dimensions and measures:
+
+| Field | Business meaning |
+| --- | --- |
+| Fiscal year and period | Reporting calendar grain |
+| Organization | Fictional health organization |
+| Program | Acute care, community care, diagnostics, or surgery |
+| Cost centre | Unit of budget accountability |
+| Account category | Labour or supplies |
+| Budget | Approved period budget |
+| Actual | Recorded period expenditure |
+
+The SQL layer aggregates these records into a cost-centre variance view with YTD totals, variance, elapsed periods, and annual run-rate forecast.
+
+## Repository map
+
+```text
+app/                         Interactive command-centre interface
+analytics/data/              Synthetic monthly finance source
+analytics/etl/               Validation, loading, and exception automation
+analytics/sql/               Finance schema and reporting view
+analytics/power-bi/          DAX measures for Power BI / Fabric
+analytics/tests/             Automated pipeline tests
+public/screenshots/          Portfolio screenshots
+```
+
+## Run the analytics pipeline
+
+```bash
+cd analytics
+python3 etl/pipeline.py
+python3 -m unittest discover -s tests -v
+```
+
+Expected result:
+
+```text
+Loaded 18 records; all 4 controls passed.
+Ran 3 tests ... OK
+```
+
+## Run the dashboard locally
+
+Requirements: Node.js 22.13 or newer.
 
 ```bash
 npm install
 npm run dev
-npm run build
 ```
 
-This starter does not use `wrangler.jsonc`.
+Then open the local URL printed in the terminal.
 
-## Included Shape
+## Design decisions
 
-- edit site code under `app/`
-- `.openai/hosting.json` declares optional Sites D1 and R2 bindings
-- `vite.config.ts` simulates declared bindings for local development
-- `db/schema.ts` starts intentionally empty
-- `examples/d1/` contains an optional D1 example surface
-- `drizzle.config.ts` supports local migration generation when needed
+- **Controlled reporting:** validation happens before data reaches the reporting model.
+- **Exception-based review:** analyst attention is directed to material issues instead of every cost centre.
+- **Transparent forecast:** the first version uses an explainable run-rate calculation rather than an opaque model.
+- **Independent calculation layers:** SQL and DAX express the core measures separately, making reconciliation possible.
+- **No confidential data:** the entire workflow is safe to demonstrate publicly.
 
-## Workspace Auth Headers
+## Production roadmap
 
-Signed-in visitors receive both `oai-authenticated-user-id` and `oai-authenticated-user-email`. Private Sites require every visitor to sign in; public Sites may also have anonymous visitors, for whom neither header is present.
+1. Replace the CSV input with an approved Oracle EBS extract or Fabric pipeline.
+2. Build the semantic model and report pages in Power BI Desktop.
+3. Schedule refresh and approval notifications through Power Automate.
+4. Persist workflow commentary and approvals with role-based access.
+5. Add seasonal forecasting and back-testing after sufficient historical periods are available.
+6. Integrate ServiceNow for exception assignment and resolution tracking.
 
-The user ID is stable for the same user on the same Site and different across Sites. Email and name are intended for display or contact purposes.
+## Interview explanation
 
-SIWC-authenticated workspace sites may also receive
-`oai-authenticated-user-full-name` when the user's SIWC profile has a non-empty
-`name` claim. The full-name value is percent-encoded UTF-8 and is accompanied by
-`oai-authenticated-user-full-name-encoding: percent-encoded-utf-8`.
+> “I designed HealthFinance as a controlled finance workflow rather than a generic dashboard. The pipeline validates and reconciles source records, the SQL and DAX layers calculate the core financial measures, and materiality rules create a focused analyst action queue. The interface then shows how an analyst can investigate a variance, compare forecast scenarios, record review evidence, and move the issue toward finance approval. In production, I would connect ingestion to Oracle EBS or Fabric and orchestrate approvals with Power Automate.”
 
-Treat the full name as optional and fall back to email when it is absent:
+## Author
 
-```tsx
-import { headers } from "next/headers";
-
-export default async function Home() {
-  const requestHeaders = await headers();
-  const userId = requestHeaders.get("oai-authenticated-user-id");
-  const email = requestHeaders.get("oai-authenticated-user-email");
-  const encodedFullName = requestHeaders.get("oai-authenticated-user-full-name");
-  const fullName =
-    encodedFullName &&
-    requestHeaders.get("oai-authenticated-user-full-name-encoding") ===
-      "percent-encoded-utf-8"
-      ? decodeURIComponent(encodedFullName)
-      : null;
-
-  const displayName = fullName ?? email;
-  // ...
-}
-```
-
-## Optional Dispatch-Owned ChatGPT Sign-In
-
-Import the ready-to-use helpers from `app/chatgpt-auth.ts` when the site needs
-optional or required ChatGPT sign-in:
-
-- Use `getChatGPTUser()` for optional signed-in UI.
-- Use `requireChatGPTUser(returnTo)` for server-rendered pages that should send
-  anonymous visitors through Sign in with ChatGPT.
-- Use `chatGPTSignInPath(returnTo)` and `chatGPTSignOutPath(returnTo)` for
-  browser links or actions.
-- Pass a same-origin relative `returnTo` path for the destination after sign-in
-  or sign-out. The helper validates and safely encodes it.
-- Mark protected pages with `export const dynamic = "force-dynamic"` because
-  they depend on per-request identity headers.
-
-Dispatch owns `/signin-with-chatgpt`, `/signout-with-chatgpt`, `/callback`, the
-OAuth cookies, and identity header injection. Do not implement app routes for
-those reserved paths. Routes that do not import and call the helper remain
-anonymous-compatible.
-
-SIWC establishes identity only; it does not prove workspace membership. Use the
-Sites hosting platform's access policy controls for workspace-wide restrictions,
-or enforce explicit server-side membership or allowlist checks.
-
-Use SIWC for account pages, user-specific dashboards, saved records, and write
-actions tied to the current ChatGPT user. Leave public content anonymous.
-
-## Useful Commands
-
-- `npm run dev`: start local development
-- `npm run build`: verify the vinext build output
-- `npm test`: build the starter and verify its rendered loading skeleton
-- `npm run db:generate`: generate Drizzle migrations after schema changes
-
-## Learn More
-
-- [vinext Documentation](https://github.com/cloudflare/vinext)
-- [Drizzle D1 Guide](https://orm.drizzle.team/docs/get-started/d1-new)
+**Aleena Chaudhary**  
+Computing Science graduate based in Edmonton, Alberta

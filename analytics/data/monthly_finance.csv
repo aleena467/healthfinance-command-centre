@@ -1,0 +1,19 @@
+fiscal_year,period,organization,program,cost_centre,account_category,budget,actual
+2026,1,North Health,Acute Care,AC100,Labour,420000,438000
+2026,1,North Health,Acute Care,AC100,Supplies,95000,103000
+2026,1,North Health,Community Care,CC200,Labour,280000,276000
+2026,1,North Health,Community Care,CC200,Supplies,52000,49800
+2026,1,Central Health,Diagnostics,DX300,Labour,240000,248000
+2026,1,Central Health,Diagnostics,DX300,Supplies,118000,126000
+2026,2,North Health,Acute Care,AC100,Labour,420000,445000
+2026,2,North Health,Acute Care,AC100,Supplies,95000,111000
+2026,2,North Health,Community Care,CC200,Labour,280000,283000
+2026,2,North Health,Community Care,CC200,Supplies,52000,51000
+2026,2,Central Health,Diagnostics,DX300,Labour,240000,251000
+2026,2,Central Health,Diagnostics,DX300,Supplies,118000,121000
+2026,3,North Health,Acute Care,AC100,Labour,420000,452000
+2026,3,North Health,Acute Care,AC100,Supplies,95000,115000
+2026,3,North Health,Community Care,CC200,Labour,280000,279000
+2026,3,North Health,Community Care,CC200,Supplies,52000,53000
+2026,3,Central Health,Diagnostics,DX300,Labour,240000,254000
+2026,3,Central Health,Diagnostics,DX300,Supplies,118000,123500

@@ -1,0 +1,22 @@
+[
+  {
+    "name": "required_fields",
+    "passed": true,
+    "failures": 0
+  },
+  {
+    "name": "unique_finance_key",
+    "passed": true,
+    "failures": 0
+  },
+  {
+    "name": "valid_fiscal_period",
+    "passed": true,
+    "failures": 0
+  },
+  {
+    "name": "non_negative_amounts",
+    "passed": true,
+    "failures": 0
+  }
+]
