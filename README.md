@@ -8,6 +8,33 @@ An interactive healthcare finance automation portfolio project that turns synthe
 
 ![HealthFinance executive overview](public/screenshots/executive-overview.png)
 
+## Four connected product views
+
+HealthFinance is designed as a small finance operating system rather than a single dashboard page:
+
+1. **Executive overview** - KPIs, budget-to-actual trend, forecast scenarios, exceptions, and analyst workflow
+2. **Variance intelligence** - budget bridge, root-cause drivers, controlled narrative draft, and cost-efficiency actions
+3. **Controls and lineage** - automated checks, source reconciliation, ownership, and source-to-report traceability
+4. **Automation audit** - refresh history, certification evidence, exception routing, and an orchestration blueprint
+
+### Variance intelligence
+
+![Variance intelligence and management commentary](public/screenshots/variance-intelligence.png)
+
+This view connects a $233K unfavourable position to labour, supplies, volume, and offsetting drivers. The management-commentary draft is explicitly source-bounded and requires analyst approval.
+
+### Controls and source-to-report lineage
+
+![Controls, reconciliation, and data lineage](public/screenshots/controls-lineage.png)
+
+The controls view demonstrates the reporting discipline expected in a finance environment: validation status, source-to-model reconciliation, control ownership, exception status, and lineage from source extract to decision product.
+
+### Automation audit trail
+
+![Automation audit trail and orchestration blueprint](public/screenshots/automation-audit.png)
+
+The audit view records each reporting step and illustrates how a production workflow could be orchestrated through Microsoft Fabric, Power Automate, Teams, and ServiceNow. These named integrations are an architecture blueprint in this portfolio version; they are not represented as live production connections.
+
 ## Why I built it
 
 Finance teams need more than attractive charts. They need to identify cost pressures early, understand what is driving a variance, forecast the year-end position, assign exceptions to accountable owners, and preserve evidence that controls and reviews were completed.
